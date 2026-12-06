@@ -2,13 +2,14 @@
 
 > Swap Guard helps Solana traders and AI agents check a swap for risk before they sign, using CoinGecko onchain data.
 
-**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Trading and Financial Markets**
+**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Trading and Financial Markets**  
+**Built with:** CoinGecko API (onchain), Jupiter, Solana, MetaMask Connect Solana, Next.js
 
 | | |
 |---|---|
-| Live app | TODO add Vercel link |
-| Demo video (3 min) | TODO add YouTube or Loom link |
-| Repo | TODO add GitHub link |
+| Live app | [swap-guard-omega.vercel.app](https://swap-guard-omega.vercel.app) |
+| Demo video (2 min) | [https://youtu.be/ECeGPtfFheE](https://youtu.be/ECeGPtfFheE) |
+| Repo | [github.com/Prasannaverse13/swap-guard](https://github.com/Prasannaverse13/swap-guard) |
 
 ## Screenshots
 
@@ -86,6 +87,12 @@ flowchart LR
 | Solana Agent Kit plugin | Same check for Agent Kit agents (`GUARDED_SWAP` action). Calls `/api/v1/check` | `agent-kit-plugin/src/index.ts` |
 | Agent API | Bearer protected `POST /api/v1/check` | `src/app/api/v1/check/route.ts` |
 
+## Proof it works
+- Live app, open it in any browser: https://swap-guard-omega.vercel.app
+- Demo video with the real product running on live CoinGecko data: https://youtu.be/ECeGPtfFheE
+- Screenshots above are taken from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
+- No real signed transaction is shown yet. See Known limits.
+
 ## Judging criteria map
 
 | Criterion | How this project meets it |
@@ -98,14 +105,14 @@ flowchart LR
 
 ## What we built during the hackathon
 
-This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date. TODO confirm the first commit date matches.
+This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date.
 
 ## Run it
 
 Needs Node 20 or newer and a CoinGecko API key.
 
 ```bash
-git clone TODO-repo-url
+git clone https://github.com/Prasannaverse13/swap-guard.git
 cd swap-guard
 npm install
 cp .env.example .env.local   # then fill in the values
@@ -131,10 +138,10 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 
 ## Known limits
 
-- Signing a real swap in MetaMask has not been tested end to end yet. Paper mode and the guard report are tested. TODO update after you test.
+- Signing a real swap in MetaMask has not been tested end to end yet. Paper mode and the guard report are tested.
 - `mcp-server/` and `agent-kit-plugin/` are included but not tested yet.
 - Guard thresholds are defaults and can be wrong for some tokens. They are a check, not advice.
-- Guard log and paper desk data use a local store (`src/lib/store.ts`). A host with no persistent disk needs a database. TODO check before the live deploy.
+- Guard log and paper desk data use a local store (`src/lib/store.ts`). A host with no persistent disk needs a database.
 
 ## Data and license
 
