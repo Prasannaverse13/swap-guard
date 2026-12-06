@@ -1,0 +1,9 @@
+{
+  "name": "swap-guard-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "swap-guard-mcp": "dist/index.js" },
+  "scripts": { "build": "tsc", "start": "node dist/index.js" },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "zod": "^3.25.0" },
+  "devDependencies": { "typescript": "^5.9.3", "@types/node": "^24.0.0" }
+}

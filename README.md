@@ -1,0 +1,104 @@
+# Swap Guard
+
+> Swap Guard helps Solana traders and AI agents check a swap for risk before they sign, using CoinGecko onchain data.
+
+**CoinGecko API x Superteam Earn Long Tail hackathon** | Track: **Trading and Financial Markets**
+
+| | |
+|---|---|
+| Live app | TODO add Vercel link |
+| Demo video (3 min) | TODO add YouTube or Loom link |
+| Repo | TODO add GitHub link |
+
+## Screenshots
+
+TODO add 2 to 4 screenshots to `docs/screens/` and link them here (dashboard with a guard report, policy page, guard log).
+
+## What it does
+
+- Swap panel. Pick two tokens and an amount. The app asks Jupiter for one quote and checks it against CoinGecko before anyone signs.
+- Checks: quote vs market price, route price impact, liquidity of what you receive, trade size vs liquidity, mint authority, freeze authority, GT Score, top 10 holder share, 24h move.
+- Result is **pass, warn or block**. The server runs the guard again on a fresh quote and refuses to build a swap that is blocked. The browser result is never trusted.
+- Live mode builds a real Jupiter swap for the signed in wallet. Paper desk mode trades with a 10,000 USDC start balance.
+- Policy page: presets (Strict, Balanced, Degen) and your own limits. Guard log with CSV export.
+- Agent surface: `POST /api/v1/check` (Bearer `GUARD_API_KEY`), an MCP server in `mcp-server/` and a Solana Agent Kit plugin in `agent-kit-plugin/`.
+
+Sign in is MetaMask only (MetaMask Connect Solana). The wallet signs a Sign In With Solana message and the server checks it. Every dashboard has a **Disconnect wallet** button.
+
+## How Coingecko API is used
+
+All CoinGecko calls run on the server in `src/lib/cg.ts`. The key never reaches the browser. The client has an in memory cache and merges duplicate requests. Pro, demo and keyless public base URLs are chosen by `COINGECKO_API_PLAN`.
+
+Per check, from `src/lib/guard.ts` and `src/lib/cg.ts`:
+
+| Endpoint | Used for |
+|---|---|
+| `/onchain/simple/networks/solana/token_price/{mints}` | onchain price, 24h change and liquidity for both sides of the swap |
+| `/onchain/networks/solana/tokens/{mint}?include=top_pools` | name, logo, decimals and pools |
+| `/onchain/networks/solana/tokens/{mint}/info` | GT Score, mint authority, freeze authority, holders |
+| `/onchain/search/pools` | token picker search |
+
+Without this data there is nothing to compare the quote to, so the guard cannot run.
+
+Scores and verdicts shown in the app are this app's own calculation. They are not CoinGecko fields. CoinGecko attribution shows next to the data.
+
+## How Solana is used
+
+- Wallet sign in with Sign In With Solana, checked on the server (`src/app/api`, session cookie).
+- Swaps are Jupiter routes (`src/lib/jupiter.ts`). The server builds the transaction in `/api/guard/swap` and the wallet signs it.
+- Token facts are Solana mints, mint and freeze authority and onchain pools.
+- Optional `SOLANA_RPC_URL` for chain reads (`src/lib/chain.ts`).
+
+## Judging criteria map
+
+| Criterion | How this project meets it |
+|---|---|
+| Usefulness | A trader sees the risk of a quote before signing. An agent can call the same check by API. |
+| Coingecko data at work | Every check reads CoinGecko onchain price, pool, safety and holder data. |
+| Execution | Typed with `npm run typecheck`. The server re runs the guard before it builds a swap. Run steps are below. |
+| Solana integration | Jupiter swap transactions signed by a Solana wallet. Mint and freeze authority checks. |
+| Design and demo | One screen with a clear pass, warn or block result. Demo video link above. |
+
+## What we built during the hackathon
+
+This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date. TODO confirm the first commit date matches.
+
+## Run it
+
+Needs Node 20 or newer and a CoinGecko API key.
+
+```bash
+git clone TODO-repo-url
+cd swap-guard
+npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
+```
+
+Open the app and sign in with MetaMask (the Solana account). Check types with `npm run typecheck`. Production: `npm run build && npm start`. It deploys to Vercel as a normal Next.js app. Set the same variables in the host.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.example` file has no real keys.
+
+| Variable | Purpose |
+|---|---|
+| `COINGECKO_API_KEY` | CoinGecko API key (server only) |
+| `COINGECKO_API_PLAN` | `pro` or `demo`. Empty means the public keyless API |
+| `SESSION_SECRET` | Long random string that signs the session cookie. Make one with `openssl rand -hex 32` |
+| `SOLANA_RPC_URL` and `NEXT_PUBLIC_SOLANA_RPC_URL` | Optional Solana RPC |
+| `JUPITER_API_URL` | Default `https://lite-api.jup.ag` |
+| `JUPITER_API_KEY` | Optional keyed Jupiter tier |
+| `GUARD_API_KEY` | Turns on `/api/v1/check` for agents. Empty means it is off |
+
+
+## Known limits
+
+- Signing a real swap in MetaMask has not been tested end to end yet. Paper mode and the guard report are tested. TODO update after you test.
+- `mcp-server/` and `agent-kit-plugin/` are included but not tested yet.
+- Guard thresholds are defaults and can be wrong for some tokens. They are a check, not advice.
+- Guard log and paper desk data use a local store (`src/lib/store.ts`). A host with no persistent disk needs a database. TODO check before the live deploy.
+
+## Data and license
+
+Data provided by [CoinGecko API](https://www.coingecko.com/en/api). MIT license, see `LICENSE`.
