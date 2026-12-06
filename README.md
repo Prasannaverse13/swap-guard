@@ -12,9 +12,13 @@
 
 ## Screenshots
 
-![Swap panel with guard report](docs/screens/dashboard.png)
-![Policy page](docs/screens/policy.png)
+![Guard passes a clean quote](docs/screens/guard-pass.png)
+![Guard warns on a risky quote](docs/screens/guard-warn.png)
+![Guard blocks the swap](docs/screens/guard-block.png)
+![Paper desk](docs/screens/paper.png)
 ![Guard log](docs/screens/log.png)
+![Policy page](docs/screens/policy.png)
+![Agent kit and MCP](docs/screens/agents.png)
 
 ## What it does
 
