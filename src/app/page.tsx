@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { SignIn } from "@/components/SignIn";
@@ -8,7 +9,7 @@ import { APP } from "@/app.config";
 
 export const dynamic = "force-dynamic";
 
-// The only public page: sign in with MetaMask. Signed in users go straight to the dashboard.
+// Landing: sign in with MetaMask, or open the public sample check at /demo. Signed in users go straight to the dashboard.
 export default async function Home() {
   const s = await getSession();
   if (s) redirect("/dashboard");
@@ -16,11 +17,12 @@ export default async function Home() {
     <div className="rails">
       <header className="topbar">
         <div className="topbar-l"><Brand /></div>
-        <div className="topbar-r"><span className="label">{APP.track}</span></div>
+        <div className="topbar-r"><Link className="label" href="/demo">Try a sample check, no wallet</Link><span className="label">{APP.track}</span></div>
       </header>
       <div className="signin-wrap">
         <PointField />
         <SignIn />
+        <p className="small" style={{ textAlign: "center", marginTop: 16, position: "relative" }}>No wallet? <Link href="/demo">See a live sample guard check</Link>.</p>
       </div>
       <div className="ruled grid-3">
         {APP.features.map((f, i) => (

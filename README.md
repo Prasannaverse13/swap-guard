@@ -10,6 +10,7 @@
 | Live app | [swap-guard-omega.vercel.app](https://swap-guard-omega.vercel.app) |
 | Demo video (2 min) | [https://youtu.be/ECeGPtfFheE](https://youtu.be/ECeGPtfFheE) |
 | Repo | [github.com/Prasannaverse13/swap-guard](https://github.com/Prasannaverse13/swap-guard) |
+| Try it with no wallet | [/demo](https://swap-guard-omega.vercel.app/demo) (one live guard check, read only) |
 
 ## Screenshots
 
@@ -29,6 +30,8 @@
 - Live mode builds a real Jupiter swap for the signed in wallet. Paper desk mode trades with a 10,000 USDC start balance.
 - Policy page: presets (Strict, Balanced, Degen) and your own limits. Guard log with CSV export.
 - Agent surface: `POST /api/v1/check` (Bearer `GUARD_API_KEY`), an MCP server in `mcp-server/` and a Solana Agent Kit plugin in `agent-kit-plugin/`.
+
+**Public demo, no wallet:** [`/demo`](https://swap-guard-omega.vercel.app/demo) runs one real guard check on a fixed sample (0.1 SOL to BONK) with a live Jupiter quote and live CoinGecko data. It is read only: `GET /api/demo/check`, fixed pair, cached for 2 minutes, 10 calls a minute per IP. It cannot build or send a swap. Live swaps, paper trades, the policy page and the guard log stay behind sign in.
 
 Sign in is MetaMask only (MetaMask Connect Solana). The wallet signs a Sign In With Solana message and the server checks it. Every dashboard has a **Disconnect wallet** button.
 
@@ -88,10 +91,13 @@ flowchart LR
 | Agent API | Bearer protected `POST /api/v1/check` | `src/app/api/v1/check/route.ts` |
 
 ## Proof it works
-- Live app, open it in any browser: https://swap-guard-omega.vercel.app
-- Demo video with the real product running on live CoinGecko data: https://youtu.be/ECeGPtfFheE
+- Live app, open it in any browser: https://swap-guard-omega.vercel.app. Checked on 6 Dec 2026.
+- Public sample check, no wallet: https://swap-guard-omega.vercel.app/demo (API: `/api/demo/check`). Checked on 6 Dec 2026 against a local production build of this code. Re-check the live URL after deploying.
+- Demo video with the real product running on live CoinGecko data: https://youtu.be/ECeGPtfFheE. Checked on 6 Dec 2026.
+- **Real signed swap tx or paper mode run:** TX_OR_QUOTE_ID (placeholder, to be filled before submission with a Solscan link to a signed swap, or the guard report id of a paper mode run from the guard log).
+- **MCP server: tested.** Checked on 6 Dec 2026: built, started over stdio, `initialize` and `tools/list` worked, and `check_swap` returned a real PASS report for 0.1 SOL to BONK from a local Swap Guard server. A same mint call returned a clean error. Not tested with a specific MCP client app such as Claude Desktop.
+- **Agent Kit plugin: partly tested.** Checked on 6 Dec 2026: built, and `guardCheck`, `guardedSwap` and the `GUARDED_SWAP` handler returned correct results against a local Swap Guard server, with a wrong key rejected as 401. The agent was a stub with a fake `trade` method. It was **not** run inside a real `solana-agent-kit` agent, and its types are loose on purpose. Treat it as unfinished until that is done.
 - Screenshots above are taken from the running app. Data on screen comes from the CoinGecko API, with no mocked data in the main flow.
-- No real signed transaction is shown yet. See Known limits.
 
 ## Judging criteria map
 
@@ -105,7 +111,7 @@ flowchart LR
 
 ## What we built during the hackathon
 
-This project was started on 1 Dec 2026 inside the hackathon window. All code in this repo was written from that date.
+Built during the event window (1 to 15 Dec 2026), published to GitHub on 6 Dec 2026.
 
 ## Run it
 
@@ -139,10 +145,17 @@ Copy `.env.example` to `.env.local`. Never commit `.env.local`. The `.env.exampl
 ## Known limits
 
 - Signing a real swap in MetaMask has not been tested end to end yet. Paper mode and the guard report are tested.
-- `mcp-server/` and `agent-kit-plugin/` are included but not tested yet.
+- `mcp-server/` was tested over stdio on 6 Dec 2026. `agent-kit-plugin/` was only tested against the API with a stub agent, not inside a real Solana Agent Kit agent. See Proof.
+- The public demo check is one fixed pair and is rate limited per IP in server memory, so each serverless instance counts on its own.
 - Guard thresholds are defaults and can be wrong for some tokens. They are a check, not advice.
-- Guard log and paper desk data use a local store (`src/lib/store.ts`). A host with no persistent disk needs a database.
+- **Guard log, policy and paper desk are stored in the browser (`localStorage`, `src/lib/store.ts`), per wallet address. They are not in a database.** They survive redeploys on Vercel, but they live only in that one browser on that one device: another browser or phone starts empty, clearing site data deletes them, and nothing is shared or backed up on the server. Moving them to Supabase or Vercel KV is future work and is not done.
 
 ## Data and license
 
 Data provided by [CoinGecko API](https://www.coingecko.com/en/api). MIT license, see `LICENSE`.
+
+## Team
+
+| | |
+|---|---|
+| Prasannaram | GitHub [Prasannaverse13](https://github.com/Prasannaverse13) · X [@_iamrpr_](https://x.com/_iamrpr_) |
