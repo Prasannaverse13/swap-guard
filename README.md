@@ -12,7 +12,9 @@
 
 ## Screenshots
 
-TODO add 2 to 4 screenshots to `docs/screens/` and link them here (dashboard with a guard report, policy page, guard log).
+![Swap panel with guard report](docs/screens/dashboard.png)
+![Policy page](docs/screens/policy.png)
+![Guard log](docs/screens/log.png)
 
 ## What it does
 
@@ -37,6 +39,9 @@ Per check, from `src/lib/guard.ts` and `src/lib/cg.ts`:
 | `/onchain/networks/solana/tokens/{mint}?include=top_pools` | name, logo, decimals and pools |
 | `/onchain/networks/solana/tokens/{mint}/info` | GT Score, mint authority, freeze authority, holders |
 | `/onchain/search/pools` | token picker search |
+| `/onchain/networks/solana/tokens/multi/{mints}` | token picker lookup when a mint is pasted |
+| `/onchain/wallets/{address}/balances` | holdings of the signed in wallet |
+| `/simple/price` | aggregate SOL price, used in place of the onchain SOL price when SOL is in the pair |
 
 Without this data there is nothing to compare the quote to, so the guard cannot run.
 
@@ -48,6 +53,34 @@ Scores and verdicts shown in the app are this app's own calculation. They are no
 - Swaps are Jupiter routes (`src/lib/jupiter.ts`). The server builds the transaction in `/api/guard/swap` and the wallet signs it.
 - Token facts are Solana mints, mint and freeze authority and onchain pools.
 - Optional `SOLANA_RPC_URL` for chain reads (`src/lib/chain.ts`).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U["Trader in browser"] -->|"Sign in with Solana message"| W["MetaMask Solana wallet"]
+  U -->|"check, swap, search"| API["Next.js server routes"]
+  A["AI agent or MCP client"] -->|"POST /api/v1/check, Bearer key"| API
+  API --> G["guard.ts"]
+  G -->|"one quote"| J["Jupiter API"]
+  G -->|"price, pools, token info"| CG["CoinGecko API"]
+  G -->|"mint decimals"| RPC["Solana RPC"]
+  G -->|"pass, warn or block"| API
+  API -->|"swap tx built by Jupiter, only if not blocked"| U
+  W -->|"signs and sends"| S["Solana"]
+```
+
+## Integration details
+
+| Integration | What it does here | Where in code |
+|---|---|---|
+| CoinGecko API | Market price, pools, GT Score, authorities, holders for every check | `src/lib/cg.ts`, `src/lib/guard.ts` |
+| Jupiter API | One swap quote per check. Builds the swap transaction | `src/lib/jupiter.ts` |
+| MetaMask Connect Solana | Wallet sign in and signing | `src/components/WalletProvider.tsx` |
+| Solana RPC | Reads mint decimals for the guard | `src/lib/chain.ts` |
+| MCP server | Lets an AI agent call the guard as a tool. Calls `/api/v1/check` | `mcp-server/src/index.ts` |
+| Solana Agent Kit plugin | Same check for Agent Kit agents (`GUARDED_SWAP` action). Calls `/api/v1/check` | `agent-kit-plugin/src/index.ts` |
+| Agent API | Bearer protected `POST /api/v1/check` | `src/app/api/v1/check/route.ts` |
 
 ## Judging criteria map
 
